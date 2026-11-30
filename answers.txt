@@ -1,0 +1,188 @@
+# Assignment 2 - Solutions
+## Basic Forks and C Style Development
+
+### 1. Creating a Process with fork()
+
+In Linux, `fork()` allows a running process to create another process. The existing process is known as the parent, while the created one is known as the child.
+
+Both processes execute the instructions that come after `fork()`.
+
+We can identify each process by checking the returned value:
+
+- If the value is `0`, it is the child process.
+- If the value is greater than `0`, it is the parent process.
+- If the value is `-1`, the process creation has failed.
+
+We can also use `getpid()` to print the ID of each process.
+
+Example:
+
+```c
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/types.h>
+
+int main()
+{
+    pid_t pid = fork();
+
+    if (pid == 0)
+    {
+        printf("Child process is running.\n");
+        printf("Child PID: %d\n", getpid());
+    }
+    else if (pid > 0)
+    {
+        printf("Parent process is running.\n");
+        printf("Parent PID: %d\n", getpid());
+    }
+    else
+    {
+        printf("Error creating process.\n");
+    }
+
+    return 0;
+}
+```
+
+There is no fixed order for the output because the operating system schedules the two processes independently.
+
+### 2. Working with Linux Processes
+
+Linux provides different commands to check and control running processes.
+
+**Run a background process:**
+
+```bash
+sleep 300 &
+```
+
+This starts a process that waits for 300 seconds without blocking the terminal.
+
+**Check background jobs:**
+
+```bash
+jobs
+```
+
+Shows the jobs associated with the current shell.
+
+**Search for a process:**
+
+```bash
+ps aux | grep sleep
+```
+
+Lists processes and filters the results to find entries containing `sleep`.
+
+**Terminate a process:**
+
+```bash
+kill PID
+```
+
+Sends a termination signal to the selected process.
+
+**Pause a process:**
+
+```bash
+kill -STOP PID
+```
+
+Suspends the process without terminating it.
+
+**Continue a process:**
+
+```bash
+kill -CONT PID
+```
+
+Restarts the execution of a suspended process.
+
+These commands make it possible to monitor and control processes directly from the terminal.
+
+### 3. Compiling and Linking C Files
+
+A C program can be divided into more than one source file.
+
+In this exercise:
+
+- `ex5_file1.c` includes the definition of the `hello()` function.
+- `ex5_file2.c` contains the main function that calls `hello()`.
+
+To build both files into one executable:
+
+```bash
+gcc ex5_file1.c ex5_file2.c -o ex5_output_program
+```
+
+To run the executable:
+
+```bash
+./ex5_output_program
+```
+
+Output:
+
+```text
+Hello Linux !
+```
+
+If any changes are made to the source files, we need to rebuild the program to apply them.
+
+### 4. Checking Shared Libraries
+
+Most C programs use functions from libraries provided by the system. For example, `printf()` is a standard C library function.
+
+Example:
+
+```c
+#include <stdio.h>
+
+int main()
+{
+    printf("This is a simple program.\n");
+    return 0;
+}
+```
+
+Compile the source file and use the following command to check its library dependencies:
+
+```bash
+ldd ./ex6_simple_program
+```
+
+Some entries shown in the output are:
+
+- `libc.so.6` : contains standard C library functions.
+- `linux-vdso.so.1` : provided by the Linux kernel.
+- `ld-linux-x86-64.so.2` : loads and links shared libraries at runtime on the system used in this lab.
+
+The exact output can be different depending on the system.
+
+### 5. What Does the Linker Do?
+
+The linker takes the object files generated during compilation and combines them to produce an executable.
+
+The linker is responsible for:
+
+- Joining object files together.
+- Resolving function and variable references between files.
+- Linking the required libraries.
+- Generating the executable program.
+
+For example, if a function is written in one C file and used in another, the linker resolves the connection between them.
+
+### 6. What Does the Loader Do?
+
+The loader is responsible for preparing an executable program to run.
+
+Its responsibilities include:
+
+- Loading the executable into memory.
+- Preparing the program's memory space.
+- Loading the necessary shared libraries with the help of the dynamic linker.
+- Setting up the execution environment.
+- Starting the execution of the program.
+
+The difference between them is that the linker works when building the program, while the loader works when running it.
